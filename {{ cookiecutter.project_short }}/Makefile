@@ -54,8 +54,7 @@ git:
 
 .PHONY: init
 init: venv git githooks
-  echo "Now modify the SECURITY.md file to reflect the reality of the project."
-
+	echo "Now modify the SECURITY.md file to reflect the reality of the project."
 
 .PHONY: setup
 setup: githooks
