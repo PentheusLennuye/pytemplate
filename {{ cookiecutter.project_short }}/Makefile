@@ -42,7 +42,7 @@ githooks:
 .PHONY: venv
 venv:
 	uv add --dev mkdocstrings mkdocstrings-python pylint-venv pyright \
-  	pytest pytest-bdd pytest-cov pytest-mock ruff yamllint zensical
+ 	pytest pytest-bdd pytest-cov pytest-mock ruff yamllint zensical
 
 .PHONY: git
 git:
