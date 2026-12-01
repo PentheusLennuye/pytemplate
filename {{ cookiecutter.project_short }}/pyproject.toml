@@ -1,4 +1,5 @@
 [project]
+name = "{{ cookiecutter.project_slug }}"
 authors = [
     {name = "{{ cookiecutter.full_name }}", email = "{{ cookiecutter.email }}"}
 ]
@@ -6,7 +7,7 @@ classifiers = {{ cookiecutter.classifiers }}
 dependencies = []
 description = "{{ cookiecutter.description }}"
 keywords = []
-name = "{{ cookiecutter.project_slug }}"
+license = "{{ cookiecutter.license }}"
 readme = "README.md"
 requires-python = ">={{ cookiecutter.python_version }},<4.0"
 version = "0.1.0"
