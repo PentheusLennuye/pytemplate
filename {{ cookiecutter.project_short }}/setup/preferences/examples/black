@@ -1,5 +1,0 @@
-color = true
-line-length = 99
-safe = true
-skip-magic-trailing-comma = true
-target-version = ['{{ cookiecutter.python_version_slug }}']

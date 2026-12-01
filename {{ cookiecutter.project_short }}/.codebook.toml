@@ -1,0 +1,16 @@
+dictionaries = ["en_gb"]
+words = [
+    "{{ cookiecutter.project_slug }}",
+    "dataclass",
+]
+ignore_patterns = [
+  "\b[A-Z]{2,}\b",
+  "https?://[^\s]+"
+]
+ignore_paths = [
+  ".git/**/*",
+  "pyproject.toml",
+  "codebook.toml",
+  "poetry.lock"
+]
+use_global = false

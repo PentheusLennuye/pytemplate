@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# File: developer_setup/githooks/pre-commit
-#
+# File: .git/hooks/pre-commit
+
 echo "Before pushing, running tests"
 
 # Ensure the branch name is correct
@@ -14,21 +14,15 @@ if [ $? -ne 0 ]; then
 fi
 echo "branch name $name is ok."
 
-echo "1. black formatting, forced"
-poetry run make black | grep "reformatted" && \
-  (echo "Black changed the code. Re-add and commit"; exit 1)
+echo "1. Linting"
+uv run ruff check || exit 2
 
-echo "2. Unit tests"
-poetry run make unittest || exit 2
-poetry run make coverage || exit 2
-
-echo "3. pylint"
-poetry run make pylint || exit 3
-
-echo "4. pydocstyle"
-poetry run make pydocstyle || exit 4
-
-echo "6. spelling"
-poetry run make spellcheck || exit 5
+echo "2. Unit Tests"
+uv run python -m pytest || exit 2
+uv run python -m pytest --cov --cov-report=term-missing \
+  | grep 'TOTAL.*100%'
+  
+echo "3. Version Control"
+uv run scripts/version_control.sh
 
 echo "Cleanliness checked. This does not include functional tests." 
