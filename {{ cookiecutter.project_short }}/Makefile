@@ -13,55 +13,36 @@
 .DEFAULT_GOAL := unittest
 .SILENT:
 
-# ┌───────────────────────────────────────────────────────────────────────────┐
-# │                                Variables                                  │
-# └───────────────────────────────────────────────────────────────────────────┘
+# ┌─────────────────────────────────────────────────────────────────────┐
+# │                            Variables                                │
+# └─────────────────────────────────────────────────────────────────────┘
 
-# Directories --------------------------------------------------------------
+# Directories ──────────────────────────────────────────────────────────
 
 EXAMPLES = src/examples
 ME = src/{{ cookiecutter.project_slug }}
-PREF_DIR = setup/preferences
-PREF_EXAMPLES = $(PREF_DIR)/examples
 
-
-# Git Commands --------------------------------------------------------------
+# Git Commands ─────────────────────────────────────────────────────────
 
 CHANGED_PYTHON_FILES=$(shell git diff --name-only main src tests | grep -E ".py\b")
 CHANGED_JSON_FILES=$(shell git diff --name-only main src tests | grep -E ".json\b")
 CHANGED_YAML_FILES=$(shell git diff --name-only main src tests | grep -E ".yaml\b")
 CHANGED_DOC_FILES=$(shell git diff --name-only README.md docs/content)
 
-# NixOS peculiarities -------------------------------------------------------
+# ┌────────────────────────────────────────────────────────────────────┐
+# │                             Targets                                │
+# └────────────────────────────────────────────────────────────────────┘
 
-WRAP = $(shell [ -f /etc/NIXOS ] && echo 'nix-shell --run "')
-STOP = $(shell [ -f /etc/NIXOS ] && echo '"')
-
-# ┌───────────────────────────────────────────────────────────────────────────┐
-# │                                Targets                                    │
-# └───────────────────────────────────────────────────────────────────────────┘
-
-# Environment ---------------------------------------------------------------
+# Environment and Repository ───────────────────────────────────────────
 
 .PHONY: githooks
 githooks:
-	setup/githook_setup.sh
-
-.PHONY: defaults 
-defaults:
-	[ -f code.code-workspace ] || cp $(PREF_EXAMPLES)/code.code-workspace .; \
-	[ -f $(PREF_DIR)/black.toml ] || cp $(PREF_EXAMPLES)/black $(PREF_DIR)/black.toml; \
-	[ -f $(PREF_DIR)/pylintc ] || cp $(PREF_EXAMPLES)/pylintrc $(PREF_DIR); \
-	[ -f /etc/NIXOS ] && ([ -f $(PREF_DIR)/pylintc ] || cp $(PREF_EXAMPLES)/shell.nix .); \
-	cp $(PREF_EXAMPLES)/gitignore .gitignore; \
+	scripts/githook_setup.sh
 
 .PHONY: venv
 venv:
-	$(WRAP)poetry config virtualenvs.in-project true$(STOP); \
-	$(WRAP)poetry add python@3.14$(STOP); \
-	$(WRAP)poetry add -G dev pydantic pyyaml pytest pytest-cov pytest-mock \
-		pytest-asyncio mkdocs mkdocs-material mkdocstrings mkdocs-version-annotations black \
-		pylint pydocstyle pytest-bdd textstat jedi-language-server$(STOP);
+	uv add --dev mkdocstrings mkdocstrings-python pylist-venv pyright \
+  pytest pytest-bdd pytest-cov pytest-mock ruff yamllint zensical
 
 .PHONY: git
 git:
@@ -71,83 +52,59 @@ git:
 	    git remote add origin $(ME); \
 	fi
 
-.PHONY: setup
-setup: defaults venv git githooks
+.PHONY: init
+init: venv git githooks
 
-# Version Control ------------------------------------------------------------
+.PHONY: setup
+setup: githooks
+	uv sync
+
+# Version Control ──────────────────────────────────────────────────────
 
 .PHONY: version-control
 version-control:
-	$(WRAP)poetry run setup/scripts/version_control.sh$(STOP)
+	uv run scripts/version_control.sh
 
-# Linting --------------------------------------------------------------------
+# Linting ──────────────────────────────────────────────────────────────
 
-.PHONY: pylint
-pylint:
-	echo "Running pylint"
-	poetry run pylint $(ME) $(EXAMPLES)
+.PHONY: lint-python
+lint-python:
+	uv run ruff check $(CHANGED_PYTHON_FILES)
 
-.PHONY: pydocstyle
-pydocstyle:
-	echo "Running pydocstyle..."
-	poetry run pydocstyle --convention=google $(ME) $(EXAMPLES)
-	echo "ok."
+.PHONY: lint-yaml
+  uv run yamllint $(CHANGED_YAML_FILES)
 
-.PHONY: black 
-black:
-	echo "Running black to force formatting"
-	poetry run black $(ME) $(EXAMPLES)
+.PHONY: lint-json
+  uv run python -m json.tool $(CHANGED_JSON_FILES) > /dev/null
 
-.PHONY: black-diff
-black-diff:
-	echo "Running black --check --diff"
-	poetry run black --check --diff $(ME) $(EXAMPLES)
+lint: lint-python lint-yaml lint-json
 
-.PHONY: lint
-lint: pylint pydocstyle black-diff
-
-
-# Spelling --------------------------------------------------------------------
-
-# This requires the "enchant" binary package installed on your system or home
-.PHONY: spellcheck
-spellcheck:
-	echo "Adjusting the whitelist from code.code-workspace"; \
-	$(WRAP)poetry run setup/scripts/update_pylint_dictionary.py$(STOP); \
-	$(WRAP)poetry run python -c 'import enchant' || \
-		(echo 'Please install enchant on your system' && false)$(STOP); \
-	echo "Running a spell check on changed code"; \
-	${WRAP}poetry run setup/scripts/spellcheck.py -d en_CA -p setup/dictionaries/whitelist \
-	    $(CHANGED_PYTHON_FILES)$(STOP);
-	echo "Running a spell check on changed docs"; \
-	${WRAP}poetry run setup/scripts/spellcheck.py -d en_CA -p setup/dictionaries/whitelist \
-	    $(CHANGED_DOC_FILES)$(STOP);
-
-# Documentation --------------------------------------------------------------
-.PHONY: docs
-docs:
-	poetry run mkdocs gh-deploy
-
-# Testing -----------------------------------------------------------------------------
-#
-# The tests folder has been placed in pyproject.toml, under [tool.pytest.ini_options]
-#
-# -------------------------------------------------------------------------------------
+# Testing ──────────────────────────────────────────────────────────────
 
 .PHONY: unittest
 unittest:
 	echo "Running python unit tests."; \
-	poetry run python -m pytest
+	uv run python -m pytest
 
 .PHONY: coverage
 coverage:
 	echo "Running python unit tests for all green at 100% coverage."; \
-	poetry run python -m pytest --cov --cov-report=term-missing | grep 'TOTAL.*100%'
+	uv run python -m pytest --cov --cov-report=term-missing | grep 'TOTAL.*100%'
 
 .PHONY: detail
 detail:
 	echo "Running python unit tests for all green at 100% coverage."; \
-	poetry run python -m pytest --cov --cov-report=term-missing
+	uv run python -m pytest --cov --cov-report=term-missing
 
 .PHONY: tests
 tests: unittest coverage
+
+# Documentation --------------------------------------------------------------
+.PHONY: docserve
+docserve:
+	uv run zensical serve
+
+.PHONY: publish
+publish:
+	uv run mkdocs gh-deploy
+

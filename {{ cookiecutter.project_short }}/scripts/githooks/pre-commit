@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# File: developer_setup/githooks/pre-push
-#
+# File: .git/hooks/pre-commit
+
 echo "Before pushing, running tests"
 
 # Ensure the branch name is correct
@@ -14,13 +14,15 @@ if [ $? -ne 0 ]; then
 fi
 echo "branch name $name is ok."
 
-echo "2. Unit tests"
-poetry run make coverage || exit 2
+echo "1. Linting"
+uv run ruff check || exit 2
 
-echo "3. pylint, pydocstyle, black (diff)"
-poetry run make lint || exit 3
-
-echo "4. Version Tracking"
-poetry run make version_control  # This does not need to fail, just needs a warning.
+echo "2. Unit Tests"
+uv run python -m pytest || exit 2
+uv run python -m pytest --cov --cov-report=term-missing \
+  | grep 'TOTAL.*100%'
+  
+echo "3. Version Control"
+uv run scripts/version_control.sh
 
 echo "Cleanliness checked. This does not include functional tests." 
