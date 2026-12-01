@@ -20,7 +20,7 @@
 # Directories ──────────────────────────────────────────────────────────
 
 EXAMPLES = src/examples
-ME = src/{{ cookiecutter.project_slug }}
+ME = src/concise_and_catchy_name
 
 # Git Commands ─────────────────────────────────────────────────────────
 
@@ -41,8 +41,8 @@ githooks:
 
 .PHONY: venv
 venv:
-	uv add --dev mkdocstrings mkdocstrings-python pylist-venv pyright \
-  pytest pytest-bdd pytest-cov pytest-mock ruff yamllint zensical
+	uv add --dev mkdocstrings mkdocstrings-python pylint-venv pyright \
+  	pytest pytest-bdd pytest-cov pytest-mock ruff yamllint zensical
 
 .PHONY: git
 git:
@@ -73,10 +73,12 @@ lint-python:
 	uv run ruff check $(CHANGED_PYTHON_FILES)
 
 .PHONY: lint-yaml
-  uv run yamllint $(CHANGED_YAML_FILES)
+lint-yaml:
+	uv run yamllint $(CHANGED_YAML_FILES)
 
 .PHONY: lint-json
-  uv run python -m json.tool $(CHANGED_JSON_FILES) > /dev/null
+lint-json:
+	uv run python -m json.tool $(CHANGED_JSON_FILES) > /dev/null
 
 lint: lint-python lint-yaml lint-json
 
