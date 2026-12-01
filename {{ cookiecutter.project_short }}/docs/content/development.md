@@ -1,5 +1,10 @@
 # Development
 
+To start developing as a collaborator, start by:
+
+- Ensuring you have `uv`, the Python project manager, installed
+- Executing `make setup`.
+
 ## A. Framework
 
 Development of this library is within the framework of test-driven

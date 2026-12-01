@@ -26,7 +26,8 @@ SECURITY.md in the repository.
 .
 ├── CHANGELOG.md            A description of changes per version
 ├── docs                    Project documentation, in mkdocs format
-├── Makefile                Automated tasks like environment setup, linting, and spellchecking
+├── Makefile                Automated tasks like environment setup,
+│                           linting, and spellchecking
 ├── mkdocs.yml              The configuration file for the docs/ directory
 ├── poetry.lock
 ├── pyproject.toml
