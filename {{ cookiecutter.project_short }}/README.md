@@ -37,7 +37,8 @@ SECURITY.md in the repository.
 │   ├── version_control.sh
 ├── src
 │   ├── {{ cookiecutter.project_slug }} This project
-│   ├── data                Supporting files such as json, text, toml, etc.
+│   ├── data                Supporting files such as json, text,
+│   │                       toml, etc.
 │   └── examples            How to use the code
 └── tests
     ├── features            ATDD tests
@@ -69,15 +70,6 @@ make detail
 Of course, since you are using test-driven development as a
 discipline, you will not need it that much, will you?
 
-### Spell Checking
-
-```bash
-make spellcheck
-```
-
-If you disagree with the spell checker, add words to
-`setup/dictionaries/whitelist`.
-
 ### Linting
 
 ```bash
@@ -98,5 +90,5 @@ It will run during `git push`, but it will only warn, not fail.
 
 ### Committing and Pushing Changes
 
-The prehooks will ensure you have run static checks before pushing to
+The pre-hooks will ensure you have run static checks before pushing to
 a repository.
