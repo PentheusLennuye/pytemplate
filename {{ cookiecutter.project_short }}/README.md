@@ -1,7 +1,7 @@
 ---
-date: { { cookiecutter.today_iso } }
-tags: { { cookiecutter.tags } }
-author: { { cookiecutter.full_name } }
+date: {{ cookiecutter.today_iso }}
+tags: {{ cookiecutter.tags }}
+author: {{ cookiecutter.full_name }}
 ---
 
 # {{ cookiecutter.project_name }}
